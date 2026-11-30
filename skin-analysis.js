@@ -1,0 +1,214 @@
+import { skinAnalysisUrl } from "./skin-config.js";
+
+const find = (id) => document.getElementById(`skin-${id}`);
+const video = find("camera");
+const preview = find("preview");
+const file = find("file");
+const open = find("open");
+const fallback = find("fallback");
+const capture = find("capture");
+const reset = find("reset");
+const submit = find("submit");
+const status = find("status");
+const results = find("results");
+
+let stream;
+let photo;
+let previewUrl;
+let revision = 0;
+
+function stopCamera() {
+  stream?.getTracks().forEach((track) => track.stop());
+  stream = undefined;
+  video.srcObject = null;
+  video.hidden = true;
+  capture.hidden = true;
+  capture.disabled = true;
+}
+
+function clearPhoto() {
+  revision++;
+  photo = undefined;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = undefined;
+  preview.removeAttribute("src");
+  preview.hidden = true;
+  reset.hidden = true;
+  submit.hidden = true;
+  results.hidden = true;
+  results.replaceChildren();
+}
+
+function showPhoto(blob) {
+  clearPhoto();
+  photo = blob;
+  previewUrl = URL.createObjectURL(blob);
+  preview.src = previewUrl;
+  preview.hidden = false;
+  reset.hidden = false;
+  submit.hidden = false;
+  status.textContent = "請確認照片清楚，再送出分析。";
+}
+
+function encodeImage(source, width, height) {
+  const scale = Math.min(1, 1024 / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image encoding failed")), "image/jpeg", 0.88);
+  });
+}
+
+open.addEventListener("click", async () => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    file.click();
+    return;
+  }
+  const attempt = ++revision;
+  open.disabled = true;
+  status.textContent = "等待相機權限…";
+  try {
+    const camera = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false,
+    });
+    if (revision !== attempt) {
+      camera.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    fallback.hidden = true;
+    stream = camera;
+    video.srcObject = camera;
+    await video.play();
+    if (revision !== attempt) return;
+    clearPhoto();
+    video.hidden = false;
+    capture.hidden = false;
+    capture.disabled = false;
+    status.textContent = "將臉對準畫面中央，再按下拍照。";
+  } catch {
+    if (revision !== attempt) return;
+    stopCamera();
+    fallback.hidden = false;
+    status.textContent = "無法開啟相機。請確認相機權限，或改用系統相機與照片選擇器。";
+  } finally {
+    open.disabled = Boolean(stream);
+  }
+});
+
+fallback.addEventListener("click", () => file.click());
+file.addEventListener("change", async () => {
+  const selected = file.files[0];
+  file.value = "";
+  if (!selected) return;
+  const attempt = ++revision;
+  open.disabled = true;
+  submit.disabled = true;
+  fallback.disabled = true;
+  try {
+    const bitmap = await createImageBitmap(selected);
+    try {
+      const blob = await encodeImage(bitmap, bitmap.width, bitmap.height);
+      if (revision !== attempt) return;
+      stopCamera();
+      showPhoto(blob);
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    if (revision === attempt) status.textContent = "無法讀取這張照片，請重新拍照或選擇 JPG、PNG。";
+  } finally {
+    open.disabled = Boolean(stream);
+    submit.disabled = false;
+    fallback.disabled = false;
+  }
+});
+
+capture.addEventListener("click", async () => {
+  if (!video.videoWidth) return;
+  const attempt = ++revision;
+  capture.disabled = true;
+  try {
+    const blob = await encodeImage(video, video.videoWidth, video.videoHeight);
+    if (revision !== attempt) return;
+    stopCamera();
+    open.disabled = false;
+    showPhoto(blob);
+  } catch {
+    if (revision !== attempt) return;
+    capture.disabled = false;
+    status.textContent = "拍照失敗，請再試一次。";
+  }
+});
+
+reset.addEventListener("click", () => {
+  clearPhoto();
+  status.textContent = "可以重新拍照。";
+});
+
+submit.addEventListener("click", async () => {
+  if (!photo || submit.disabled) return;
+  const attempt = revision;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  submit.disabled = true;
+  open.disabled = true;
+  reset.disabled = true;
+  fallback.disabled = true;
+  results.hidden = true;
+  results.replaceChildren();
+  status.textContent = "正在分析照片…";
+  try {
+    const response = await fetch(skinAnalysisUrl, {
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg" },
+      body: photo,
+      signal: controller.signal,
+    });
+    if (revision !== attempt) return;
+    if (response.status === 429) {
+      status.textContent = "分析次數已達上限，請稍後再試。";
+      return;
+    }
+    if (!response.ok) throw new Error("Analysis unavailable");
+    const data = await response.json();
+    if (revision !== attempt) return;
+    if (!data.usable) {
+      status.textContent = data.message;
+      return;
+    }
+    for (const [label, value] of [
+      ["泛紅", data.redness],
+      ["色澤不均", data.tone],
+      ["表面紋理", data.texture],
+      ["可見瑕疵", data.blemishes],
+    ]) {
+      const item = document.createElement("li");
+      item.textContent = `${label}：${value}`;
+      results.append(item);
+    }
+    results.hidden = false;
+    status.textContent = "分析完成";
+  } catch {
+    if (revision === attempt) status.textContent = "暫時無法完成分析，請稍後再試。";
+  } finally {
+    clearTimeout(timeout);
+    submit.disabled = false;
+    open.disabled = false;
+    reset.disabled = false;
+    fallback.disabled = false;
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  stopCamera();
+  clearPhoto();
+  open.disabled = !skinAnalysisUrl;
+});
+
+if (skinAnalysisUrl) {
+  open.disabled = false;
+  status.textContent = "";
+}
