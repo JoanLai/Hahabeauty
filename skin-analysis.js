@@ -5,7 +5,7 @@ const video = find("camera");
 const preview = find("preview");
 const file = find("file");
 const open = find("open");
-const fallback = find("fallback");
+const select = find("select");
 const capture = find("capture");
 const reset = find("reset");
 const submit = find("submit");
@@ -68,6 +68,8 @@ open.addEventListener("click", async () => {
   }
   const attempt = ++revision;
   open.disabled = true;
+  select.disabled = true;
+  submit.disabled = true;
   status.textContent = "等待相機權限…";
   try {
     const camera = await navigator.mediaDevices.getUserMedia({
@@ -78,7 +80,6 @@ open.addEventListener("click", async () => {
       camera.getTracks().forEach((track) => track.stop());
       return;
     }
-    fallback.hidden = true;
     stream = camera;
     video.srcObject = camera;
     await video.play();
@@ -91,28 +92,29 @@ open.addEventListener("click", async () => {
   } catch {
     if (revision !== attempt) return;
     stopCamera();
-    fallback.hidden = false;
-    status.textContent = "無法開啟相機。請確認相機權限，或改用系統相機與照片選擇器。";
+    status.textContent = "無法開啟相機。請確認相機權限，或點「選取照片」。";
   } finally {
     open.disabled = Boolean(stream);
+    select.disabled = false;
+    submit.disabled = false;
   }
 });
 
-fallback.addEventListener("click", () => file.click());
+select.addEventListener("click", () => file.click());
 file.addEventListener("change", async () => {
   const selected = file.files[0];
   file.value = "";
   if (!selected) return;
+  stopCamera();
   const attempt = ++revision;
   open.disabled = true;
   submit.disabled = true;
-  fallback.disabled = true;
+  select.disabled = true;
   try {
     const bitmap = await createImageBitmap(selected);
     try {
       const blob = await encodeImage(bitmap, bitmap.width, bitmap.height);
       if (revision !== attempt) return;
-      stopCamera();
       showPhoto(blob);
     } finally {
       bitmap.close();
@@ -122,7 +124,7 @@ file.addEventListener("change", async () => {
   } finally {
     open.disabled = Boolean(stream);
     submit.disabled = false;
-    fallback.disabled = false;
+    select.disabled = false;
   }
 });
 
@@ -156,7 +158,7 @@ submit.addEventListener("click", async () => {
   submit.disabled = true;
   open.disabled = true;
   reset.disabled = true;
-  fallback.disabled = true;
+  select.disabled = true;
   results.hidden = true;
   results.replaceChildren();
   status.textContent = "正在分析照片…";
@@ -204,7 +206,7 @@ submit.addEventListener("click", async () => {
     submit.disabled = false;
     open.disabled = false;
     reset.disabled = false;
-    fallback.disabled = false;
+    select.disabled = false;
   }
 });
 
@@ -212,9 +214,11 @@ window.addEventListener("pagehide", () => {
   stopCamera();
   clearPhoto();
   open.disabled = !skinAnalysisUrl;
+  select.disabled = !skinAnalysisUrl;
 });
 
 if (skinAnalysisUrl) {
   open.disabled = false;
+  select.disabled = false;
   status.textContent = "";
 }
