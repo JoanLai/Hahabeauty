@@ -436,6 +436,21 @@
       border-radius: 10px;
     }
 
+    .skin-course {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid #eee4d3;
+      border-radius: 10px;
+    }
+
+    .skin-course select {
+      max-width: 100%;
+      margin: 6px 0 8px;
+      padding: 6px;
+      font: inherit;
+    }
+
     #skin-results h3 {
       font-size: 1rem;
     }
@@ -509,6 +524,19 @@
       </div>
       <p id="skin-status" role="status">分析服務尚未設定。</p>
       <ul id="skin-results" aria-label="肌膚分析結果" hidden></ul>
+      <div id="skin-course" class="skin-course" hidden>
+        <h3>優先諮詢課程</h3>
+        <label for="skin-concern">你最想先了解哪一項？</label>
+        <select id="skin-concern">
+          <option value="">請選擇一項</option>
+          <option value="pores">毛孔</option>
+          <option value="spots">斑點</option>
+          <option value="wrinkles">皺紋</option>
+          <option value="acneAppearance">痘痘外觀</option>
+        </select>
+        <p id="skin-course-result" role="status"></p>
+        <a id="skin-course-price" href="#price" hidden>查看對應價目表</a>
+      </div>
     </section>
 
     <!-- 價目表 -->
@@ -520,19 +548,19 @@
 
       <div class="price-images">
         <div class="price-image-wrapper">
-          <img src="./3-1.PNG" alt="價目表 1" loading="lazy">
+          <img id="price-acne" src="./3-1.PNG" alt="價目表 1" loading="lazy">
         </div>
         <div class="price-image-wrapper">
           <img src="./4.png" alt="價目表 2" loading="lazy">
         </div>
         <div class="price-image-wrapper">
-          <img src="./5.png" alt="價目表 3" loading="lazy">
+          <img id="price-brightening" src="./5.png" alt="價目表 3" loading="lazy">
         </div>
         <div class="price-image-wrapper">
-          <img src="./6.png" alt="價目表 4" loading="lazy">
+          <img id="price-firming" src="./6.png" alt="價目表 4" loading="lazy">
         </div>
         <div class="price-image-wrapper">
-          <img src="./price0131.png" alt="價目表 5" loading="lazy">
+          <img id="price-basic" src="./price0131.png" alt="價目表 5" loading="lazy">
         </div>
       </div>
 

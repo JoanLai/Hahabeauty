@@ -11,6 +11,47 @@ const reset = find("reset");
 const submit = find("submit");
 const status = find("status");
 const results = find("results");
+const course = find("course");
+const concern = find("concern");
+const courseResult = find("course-result");
+const coursePrice = find("course-price");
+
+const menu = {
+  pores: {
+    name: "淨化毛孔（NT$799）",
+    reason: "價目表列為基礎保養，可先詢問毛孔清潔流程。",
+    price: "#price-basic",
+  },
+  spots: {
+    name: "B3煙鹼醯胺亮膚（NT$990）",
+    reason: "屬於價目表的亮膚保養選項，可先詢問是否符合你的保養需求。",
+    price: "#price-brightening",
+  },
+  wrinkles: {
+    name: "DNA緊緻抗老課程（NT$1,250）",
+    reason: "屬於價目表的抗老／緊緻系列，可先詢問細紋相關的保養內容。",
+    price: "#price-firming",
+  },
+  acneAppearance: {
+    name: "自然茶樹鎮痘課程（NT$990）",
+    reason: "屬於痘痘肌／角質調理系列，先諮詢當天膚況是否適合安排。",
+    price: "#price-acne",
+  },
+};
+
+function resetCourse() {
+  course.hidden = true;
+  concern.value = "";
+  courseResult.textContent = "";
+  coursePrice.hidden = true;
+}
+
+concern.addEventListener("change", () => {
+  const selected = menu[concern.value];
+  courseResult.textContent = selected ? selected.name + "。 " + selected.reason : "";
+  coursePrice.hidden = !selected;
+  if (selected) coursePrice.href = selected.price;
+});
 
 let stream;
 let photo;
@@ -37,6 +78,7 @@ function clearPhoto() {
   submit.hidden = true;
   results.hidden = true;
   results.replaceChildren();
+  resetCourse();
 }
 
 function showPhoto(blob) {
@@ -161,6 +203,7 @@ submit.addEventListener("click", async () => {
   select.disabled = true;
   results.hidden = true;
   results.replaceChildren();
+  resetCourse();
   status.textContent = "正在分析照片…";
   try {
     const response = await fetch(skinAnalysisUrl, {
@@ -198,6 +241,7 @@ submit.addEventListener("click", async () => {
       results.append(item);
     }
     results.hidden = false;
+    course.hidden = false;
     status.textContent = "分析完成";
   } catch {
     if (revision === attempt) status.textContent = "暫時無法完成分析，請稍後再試。";
