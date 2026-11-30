@@ -30,7 +30,7 @@ const menu = {
   wrinkles: {
     name: "DNA緊緻抗老課程（NT$1,350）",
     reason: "屬於價目表的抗老／緊緻系列，可先詢問細紋相關的保養內容。",
-    price: "#price-firming",
+    price: "#price-basic",
   },
   acneAppearance: {
     name: "自然茶樹鎮痘課程（NT$1,099）",
