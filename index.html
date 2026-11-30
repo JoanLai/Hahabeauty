@@ -444,6 +444,27 @@
       border-radius: 10px;
     }
 
+    .skin-history {
+      margin-top: 16px;
+    }
+
+    .skin-history details {
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid #eee4d3;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .skin-history summary {
+      cursor: pointer;
+    }
+
+    .skin-history ul {
+      margin-top: 8px;
+    }
+
     .skin-course select {
       max-width: 100%;
       margin: 6px 0 8px;
@@ -536,6 +557,12 @@
         </select>
         <p id="skin-course-result" role="status"></p>
         <a id="skin-course-price" href="#price" hidden>查看對應價目表</a>
+      </div>
+      <div class="skin-history">
+        <h3>分析紀錄</h3>
+        <p>分析成功後會自動儲存文字結果。本瀏覽器最多保留最近 30 筆，照片不會存入紀錄。</p>
+        <p id="skin-history-status" role="status"></p>
+        <div id="skin-history-items"></div>
       </div>
     </section>
 

@@ -53,6 +53,81 @@ concern.addEventListener("change", () => {
   if (selected) coursePrice.href = selected.price;
 });
 
+const historyItems = find("history-items");
+const historyStatus = find("history-status");
+const historyKey = "hahabeauty.skin-analysis.history.v1";
+const historyLimit = 30;
+const formatDate = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", timeStyle: "short" });
+
+function readHistory() {
+  const records = JSON.parse(localStorage.getItem(historyKey) ?? "[]");
+  if (!Array.isArray(records)) return [];
+  return records.filter((record) =>
+    typeof record?.id === "string" &&
+    Number.isFinite(Date.parse(record.date)) &&
+    Array.isArray(record.observations) &&
+    record.observations.every((item) =>
+      typeof item?.label === "string" &&
+      typeof item.area === "string" &&
+      typeof item.description === "string"
+    )
+  );
+}
+
+function renderHistory() {
+  historyItems.replaceChildren();
+  try {
+    const records = readHistory();
+    historyStatus.textContent = records.length ? "" : "目前沒有分析紀錄。";
+    for (const record of records) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      const list = document.createElement("ul");
+      const remove = document.createElement("button");
+      summary.textContent = formatDate.format(new Date(record.date)) + (record.demo ? "（範例）" : "");
+      for (const observation of record.observations) {
+        const item = document.createElement("li");
+        item.textContent = observation.label + " · " + observation.area + "｜" + observation.description;
+        list.append(item);
+      }
+      remove.type = "button";
+      remove.className = "btn btn-outline";
+      remove.textContent = "刪除這筆紀錄";
+      remove.addEventListener("click", () => {
+        try {
+          const remaining = readHistory().filter((item) => item.id !== record.id);
+          localStorage.setItem(historyKey, JSON.stringify(remaining));
+          renderHistory();
+          historyItems.querySelector("summary")?.focus();
+        } catch {
+          historyStatus.textContent = "無法刪除紀錄，請確認瀏覽器的儲存設定。";
+        }
+      });
+      details.append(summary, list, remove);
+      historyItems.append(details);
+    }
+  } catch {
+    historyStatus.textContent = "無法讀取本機分析紀錄。";
+  }
+}
+
+function saveHistory(observations, demo) {
+  try {
+    const record = { id: crypto.randomUUID(), date: new Date().toISOString(), observations, demo };
+    const records = [record, ...readHistory()].slice(0, historyLimit);
+    localStorage.setItem(historyKey, JSON.stringify(records));
+    renderHistory();
+    historyStatus.textContent = "已儲存本次分析。";
+  } catch {
+    historyStatus.textContent = "本次分析無法儲存，結果仍可在上方查看。";
+  }
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.key === historyKey || event.key === null) renderHistory();
+});
+renderHistory();
+
 let stream;
 let photo;
 let previewUrl;
@@ -224,24 +299,26 @@ submit.addEventListener("click", async () => {
       status.textContent = data.message;
       return;
     }
-    for (const [label, observation] of [
+    const observations = [
       ["毛孔", data.pores],
       ["斑點", data.spots],
       ["皺紋", data.wrinkles],
       ["痘痘外觀", data.acneAppearance],
-    ]) {
+    ].map(([label, { area, description }]) => ({ label, area, description }));
+    for (const { label, area: location, description } of observations) {
       const item = document.createElement("li");
       const heading = document.createElement("h3");
       const area = document.createElement("p");
       const detail = document.createElement("p");
       heading.textContent = label;
-      area.textContent = "部位：" + observation.area;
-      detail.textContent = observation.description;
+      area.textContent = "部位：" + location;
+      detail.textContent = description;
       item.append(heading, area, detail);
       results.append(item);
     }
     results.hidden = false;
     course.hidden = false;
+    saveHistory(observations, false);
     status.textContent = "分析完成";
   } catch {
     if (revision === attempt) status.textContent = "暫時無法完成分析，請稍後再試。";
