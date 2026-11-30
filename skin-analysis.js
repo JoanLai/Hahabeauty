@@ -179,14 +179,20 @@ submit.addEventListener("click", async () => {
       status.textContent = data.message;
       return;
     }
-    for (const [label, value] of [
-      ["泛紅", data.redness],
-      ["色澤不均", data.tone],
-      ["表面紋理", data.texture],
-      ["可見瑕疵", data.blemishes],
+    for (const [label, observation] of [
+      ["毛孔", data.pores],
+      ["斑點", data.spots],
+      ["皺紋", data.wrinkles],
+      ["痘痘外觀", data.acneAppearance],
     ]) {
       const item = document.createElement("li");
-      item.textContent = `${label}：${value}`;
+      const heading = document.createElement("h3");
+      const area = document.createElement("p");
+      const detail = document.createElement("p");
+      heading.textContent = label;
+      area.textContent = "部位：" + observation.area;
+      detail.textContent = observation.description;
+      item.append(heading, area, detail);
       results.append(item);
     }
     results.hidden = false;

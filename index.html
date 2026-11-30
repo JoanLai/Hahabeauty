@@ -422,9 +422,27 @@
       display: none;
     }
 
+    #skin-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: 10px;
+    }
+
     #skin-results li {
-      padding: 8px 0;
-      border-bottom: 1px solid #eee4d3;
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid #eee4d3;
+      border-radius: 10px;
+    }
+
+    #skin-results h3 {
+      font-size: 1rem;
+    }
+
+    #skin-results p {
+      margin: 4px 0 0;
+      overflow-wrap: anywhere;
     }
   </style>
   <script type="module" src="./skin-analysis.js"></script>
