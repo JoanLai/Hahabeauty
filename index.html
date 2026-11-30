@@ -228,45 +228,6 @@
 
     /* 價目表 */
 
-    .price-catalog {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-      gap: 12px;
-    }
-
-    .price-card {
-      min-width: 0;
-      padding: 14px;
-      border: 1px solid #eee4d3;
-      border-radius: 12px;
-      background: var(--bg);
-      scroll-margin-top: 12px;
-    }
-
-    .price-card h3 {
-      color: #664b25;
-    }
-
-    .price-card h4 {
-      margin-top: 12px;
-      font-size: 0.9rem;
-    }
-
-    .price-card dl > div {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 7px 0;
-      border-bottom: 1px solid #eee4d3;
-    }
-
-    .price-card dd {
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
-
-
-
     .price-images {
       display: flex;
       flex-direction: column;
@@ -476,183 +437,29 @@
       </p>
     </section>
     <!-- 價目表 -->
-    <section id="price">
-      <div class="section-title">
-        <h2>服務價目表 Price List</h2>
-        <div class="section-title-line"></div>
-      </div>
-
+    <section id="price" aria-label="服務價目表">
       <div class="price-images">
-        <div class="price-image-wrapper">
+        <div class="price-image-wrapper" id="price-basic">
           <a href="./price-images/overview.png">
             <img src="./price-images/overview.png" alt="服務價目總表，點擊可放大" width="1414" height="2000" loading="lazy">
           </a>
         </div>
-        <div class="price-image-wrapper">
+        <div class="price-image-wrapper" id="price-acne">
           <a href="./price-images/acne.png">
             <img src="./price-images/acne.png" alt="痘痘肌／角質調理系列價目表，點擊可放大" width="1414" height="2000" loading="lazy">
           </a>
         </div>
-        <div class="price-image-wrapper">
+        <div class="price-image-wrapper" id="price-hydration">
           <a href="./price-images/hydration.png">
             <img src="./price-images/hydration.png" alt="保濕肌系列價目表，點擊可放大" width="1414" height="2000" loading="lazy">
           </a>
         </div>
-        <div class="price-image-wrapper">
+        <div class="price-image-wrapper" id="price-brightening">
           <a href="./price-images/brightening.png">
             <img src="./price-images/brightening.png" alt="美白系列價目表，點擊可放大" width="1414" height="2000" loading="lazy">
           </a>
         </div>
       </div>
-
-      <div class="price-catalog">
-        <div class="price-card" id="price-basic">
-          <h3>基礎保養</h3>
-          <dl>
-            <div>
-              <dt>淨化毛孔</dt>
-              <dd>NT$899</dd>
-            </div>
-          </dl>
-        </div>
-        <div class="price-card" id="price-acne">
-          <h3>痘痘肌／角質調理系列</h3>
-          <h4>進階保養</h4>
-          <dl>
-            <div>
-              <dt>自然茶樹鎮痘課程</dt>
-              <dd>NT$1,099</dd>
-            </div>
-            <div>
-              <dt>韓式反光肌 LALA PEEL</dt>
-              <dd>NT$1,350</dd>
-            </div>
-          </dl>
-          <h4>套裝保養</h4>
-          <dl>
-            <div>
-              <dt>液態皮秒</dt>
-              <dd>NT$1,500</dd>
-            </div>
-            <div>
-              <dt>跳跳糖煥膚</dt>
-              <dd>NT$1,450</dd>
-            </div>
-            <div>
-              <dt>植萃葉綠素療程護膚</dt>
-              <dd>NT$1,400</dd>
-            </div>
-            <div>
-              <dt>藻針療程護膚（短／長）</dt>
-              <dd>NT$1,450</dd>
-            </div>
-            <div>
-              <dt>白汐藻針護膚（敏弱肌）</dt>
-              <dd>NT$1,799</dd>
-            </div>
-          </dl>
-        </div>
-        <div class="price-card" id="price-hydration">
-          <h3>保濕肌系列</h3>
-          <h4>進階保養</h4>
-          <dl>
-            <div>
-              <dt>水光保濕課程</dt>
-              <dd>NT$1,099</dd>
-            </div>
-            <div>
-              <dt>UHOX保濕安瓶課程</dt>
-              <dd>NT$1,099</dd>
-            </div>
-            <div>
-              <dt>神經醯胺B5舒緩課程</dt>
-              <dd>NT$1,200</dd>
-            </div>
-          </dl>
-          <h4>套裝保養</h4>
-          <dl>
-            <div>
-              <dt>積雪草水光煥膚</dt>
-              <dd>NT$1,400</dd>
-            </div>
-            <div>
-              <dt>類醫美屏障修護課程</dt>
-              <dd>NT$1,500</dd>
-            </div>
-          </dl>
-        </div>
-        <div class="price-card" id="price-brightening">
-          <h3>美白系列</h3>
-          <h4>進階保養</h4>
-          <dl>
-            <div>
-              <dt>B3煙鹼醯胺亮膚</dt>
-              <dd>NT$1,099</dd>
-            </div>
-            <div>
-              <dt>穀胱甘肽C氧化</dt>
-              <dd>NT$1,099</dd>
-            </div>
-          </dl>
-          <h4>套裝保養</h4>
-          <dl>
-            <div>
-              <dt>MTS駐顏嫩白亮膚</dt>
-              <dd>NT$1,500</dd>
-            </div>
-            <div>
-              <dt>韓特麗VitaminC美白</dt>
-              <dd>NT$1,390</dd>
-            </div>
-          </dl>
-        </div>
-        <div class="price-card" id="price-firming">
-          <h3>抗老／緊緻肌系列</h3>
-          <h4>進階保養</h4>
-          <dl>
-            <div>
-              <dt>膠原毛孔緊緻課程</dt>
-              <dd>NT$1,199</dd>
-            </div>
-            <div>
-              <dt>DNA緊緻抗老課程</dt>
-              <dd>NT$1,350</dd>
-            </div>
-            <div>
-              <dt>小顏類音波課程</dt>
-              <dd>NT$1,650</dd>
-            </div>
-            <div>
-              <dt>極光亮顏抗老課程</dt>
-              <dd>NT$1,650</dd>
-            </div>
-          </dl>
-          <h4>套裝保養</h4>
-          <dl>
-            <div>
-              <dt>法國醫萃魚子護理</dt>
-              <dd>NT$1,800</dd>
-            </div>
-            <div>
-              <dt>韓國24k黃金抗老</dt>
-              <dd>NT$1,650</dd>
-            </div>
-            <div>
-              <dt>木乃伊緊緻小V臉</dt>
-              <dd>NT$1,400</dd>
-            </div>
-            <div>
-              <dt>胜肽泌體抗老療程</dt>
-              <dd>NT$1,999</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <p class="price-note">
-        ※ 實際課程會依當日膚況調整步驟與品項，首次體驗可享專屬優惠，詳情請私訊 LINE 詢問。<br>
-        ※ 如有孕期、特殊治療中（雷射、藥物），請務必於預約時主動告知。
-      </p>
     </section>
      <!-- 預約流程 -->
     <section id="booking">
