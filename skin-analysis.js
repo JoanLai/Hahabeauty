@@ -18,22 +18,22 @@ const coursePrice = find("course-price");
 
 const menu = {
   pores: {
-    name: "淨化毛孔（NT$799）",
+    name: "淨化毛孔（NT$899）",
     reason: "價目表列為基礎保養，可先詢問毛孔清潔流程。",
     price: "#price-basic",
   },
   spots: {
-    name: "B3煙鹼醯胺亮膚（NT$990）",
+    name: "B3煙鹼醯胺亮膚（NT$1,099）",
     reason: "屬於價目表的亮膚保養選項，可先詢問是否符合你的保養需求。",
     price: "#price-brightening",
   },
   wrinkles: {
-    name: "DNA緊緻抗老課程（NT$1,250）",
+    name: "DNA緊緻抗老課程（NT$1,350）",
     reason: "屬於價目表的抗老／緊緻系列，可先詢問細紋相關的保養內容。",
     price: "#price-firming",
   },
   acneAppearance: {
-    name: "自然茶樹鎮痘課程（NT$990）",
+    name: "自然茶樹鎮痘課程（NT$1,099）",
     reason: "屬於痘痘肌／角質調理系列，先諮詢當天膚況是否適合安排。",
     price: "#price-acne",
   },
